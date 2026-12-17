@@ -1,0 +1,27 @@
+name: update-spx-bps
+on:
+  schedule:
+    - cron: "23 4 * * 6"   # 토요일 13:23 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: spx-bps
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -v test_update
+      - id: upd
+        continue-on-error: true
+        env:
+          SEC_USER_AGENT: "atlas-spx-bps (https://github.com/${{ github.repository }})"
+        run: python3 update_bps.py
+      - run: |
+          git config user.name atlas-bot
+          git config user.email atlas-bot@users.noreply.github.com
+          git add data/spx_bps.json
+          git diff --cached --quiet || (git commit -m "update spx bps" && git push)
+      - if: steps.upd.outcome == 'failure'
+        run: exit 1        # 실패 알림 메일 발송용, 데이터는 기존 값 유지
