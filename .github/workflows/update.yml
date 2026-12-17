@@ -16,7 +16,7 @@ jobs:
       - id: upd
         continue-on-error: true
         env:
-          SEC_USER_AGENT: "atlas-spx-bps (https://github.com/${{ github.repository }})"
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python3 update_bps.py
       - run: |
           git config user.name atlas-bot
