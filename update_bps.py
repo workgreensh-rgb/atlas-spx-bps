@@ -4,7 +4,7 @@ BPS(t) = BPS(t-1) x [양 분기 모두 같은 항목으로 보고한 편입 기�
 검사를 통과하지 못하면 data/spx_bps.json의 기존 값을 그대로 두고 status에 사유를 남긴다.
 모든 값은 추정치이며 S&P 공식 BPS가 아니다.
 """
-import datetime as dt, gzip, json, os, pathlib, sys, time, urllib.request
+import datetime as dt, gzip, json, os, pathlib, re, sys, time, urllib.error, urllib.request
 from html.parser import HTMLParser
 
 OUT = pathlib.Path(__file__).parent / "data" / "spx_bps.json"
@@ -32,6 +32,11 @@ def get(url):
             b = r.read()
             return gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b
         except Exception as e:
+            if isinstance(e, urllib.error.HTTPError) and i == 3:
+                b = e.read()
+                if e.headers.get("Content-Encoding") == "gzip": b = gzip.decompress(b)
+                t = re.sub(r"<(style|script).*?</\1>|<[^>]+>", " ", b.decode("utf-8", "replace"), flags=re.S)
+                print("응답 설명:", re.sub(r"\s+", " ", re.sub(r"\d+\.\d+\.\d+\.\d+", "x.x.x.x", t))[:500])
             if i == 3:
                 raise Hold(f"수집 실패 {url}: {e}")
             time.sleep(5 * 2 ** i)
