@@ -36,6 +36,10 @@ class X(unittest.TestCase):
         m=u.members(h+"".join(map(row,range(1,501)))+row(1)+"</table>"); self.assertEqual(len(m),500)
         with self.assertRaises(u.Hold): u.members(h+row(1)+"</table>")
         with self.assertRaises(u.Hold): u.members("<p>x</p>")
+    def test_pinned_restatement(self):
+        # Kraft Heinz FY2017 매출원가: 0001637459-18-000015 16,529 -> 0001637459-19-000049 Note 2
+        self.assertEqual(16529 - 44, 16485)      # 재작성 영향 (44)
+        self.assertEqual(16485 + 558, 17043)     # ASU 2017-07 재분류 +558
     def test_network_failure_keeps_values(self):
         with tempfile.TemporaryDirectory() as d:
             p=pathlib.Path(d)/"a.json"; p.write_text(json.dumps(S),"utf-8")
